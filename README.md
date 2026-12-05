@@ -56,7 +56,7 @@ cp .env.example .env     # then fill in your Firebase values
 npm run dev
 ```
 
-The app opens at http://localhost:5173.
+The app opens at [http://localhost:5173.](https://bugboard-e142d.web.app/)
 
 ## Environment variables
 
