@@ -1,0 +1,50 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Signed in, email verified, and the email belongs to ac.bd
+    // (ac.bd itself or any subdomain such as iiuc.ac.bd).
+    function isVerifiedInstitutionalUser() {
+      return request.auth != null
+        && request.auth.token.email_verified == true
+        && request.auth.token.email.lower().matches('.*@([a-z0-9-]+[.])*ac[.]bd');
+    }
+
+    function isOwner() {
+      return resource.data.userId == request.auth.uid;
+    }
+
+    // A note has exactly four fields with the expected types.
+    function hasValidShape(data) {
+      return data.keys().hasOnly(['title', 'content', 'userId', 'createdAt'])
+        && data.keys().hasAll(['title', 'content', 'userId', 'createdAt'])
+        && data.title is string && data.title.size() > 0 && data.title.size() <= 120
+        && data.content is string && data.content.size() <= 5000
+        && data.userId is string
+        && data.createdAt is timestamp;
+    }
+
+    match /notes/{noteId} {
+      allow read: if isVerifiedInstitutionalUser() && isOwner();
+
+      allow create: if isVerifiedInstitutionalUser()
+        && hasValidShape(request.resource.data)
+        && request.resource.data.userId == request.auth.uid
+        && request.resource.data.createdAt == request.time;
+
+      allow update: if isVerifiedInstitutionalUser()
+        && isOwner()
+        && hasValidShape(request.resource.data)
+        && request.resource.data.userId == resource.data.userId
+        && request.resource.data.createdAt == resource.data.createdAt;
+
+      allow delete: if isVerifiedInstitutionalUser() && isOwner();
+    }
+
+    // Everything else is denied.
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}
