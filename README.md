@@ -1,8 +1,10 @@
 # BugBoard
 
-A lightweight bug tracker for student groups and tiny dev teams, open to verified `@ac.bd` users. Report bugs, set priority and status, note who is fixing them, and keep the discussion on the bug itself.
+A lightweight bug tracker for student groups and tiny dev teams, open to verified users with `@ac.bd` or `@gmail.com` email addresses. Report bugs, set priority and status, note who is fixing them, and keep the discussion on the bug itself.
 
 Built for CSE-2340 Mini Project 5-6 (React SPA + Firebase Authentication and Firestore).
+
+> **Note:** the assignment specifies `@ac.bd` addresses only. This version also accepts `@gmail.com`. To restore the `@ac.bd`-only rule, change `src/lib/validators.js` and the domain line in `firestore.rules`.
 
 ## Features
 
@@ -11,7 +13,7 @@ Built for CSE-2340 Mini Project 5-6 (React SPA + Firebase Authentication and Fir
 - Shared layout with navigation, active-page highlighting, the signed-in user's email and a sign-out button
 - Reusable components: `PageHeading`, `SummaryCard`, `NoteForm`, `NoteItem`, `ProtectedRoute`, `Layout`
 - ShadCN/ui components used: Button, Card, Input, Label, Textarea, Alert, Dialog
-- Email/password registration and login restricted to `@ac.bd` (including subdomains such as `student@iiuc.ac.bd`)
+- Email/password registration and login restricted to `@ac.bd` (including subdomains such as `student@iiuc.ac.bd`) and `@gmail.com`
 - Email verification is compulsory; unverified users are kept out of the workspace and can resend the email
 - Auth state is tracked with `onAuthStateChanged`, so refreshing the browser keeps a valid user signed in
 - `/dashboard` and `/notes` are protected; unauthenticated users are redirected to `/login`
@@ -19,7 +21,7 @@ Built for CSE-2340 Mini Project 5-6 (React SPA + Firebase Authentication and Fir
 - Task states (Open, In progress, Resolved, Closed) with a quick status change and a status filter
 - Priority (Low, Medium, High, Critical), an "Assigned to" name, and a comment thread on each bug
 - Dashboard counts bugs by status and lists high-priority bugs that still need attention
-- Firestore Security Rules enforce authentication, verified email, `@ac.bd` domain and ownership
+- Firestore Security Rules enforce authentication, verified email, allowed email domain and ownership
 - Responsive layout for mobile and desktop
 
 ## Route plan
@@ -56,7 +58,7 @@ cp .env.example .env     # then fill in your Firebase values
 npm run dev
 ```
 
-The app opens at [http://localhost:5173.](https://bugboard-e142d.web.app/)
+The app opens at http://localhost:5173.
 
 ## Environment variables
 
@@ -84,7 +86,7 @@ The real `.env` file is listed in `.gitignore`. Never commit it or include it in
 
 ## Firestore rules
 
-The rules live in `firestore.rules`. Publish them by pasting them into Firestore > Rules in the console, or with the Firebase CLI (`firebase deploy --only firestore:rules`).
+The rules live in `firestore.rules`. Publish them by pasting them into Firestore > Rules in the console, or with the Firebase CLI (`firebase deploy --only firestore:rules`). The file in the repository and the rules in the console must match exactly.
 
 ```
 rules_version = '2';
@@ -92,12 +94,12 @@ rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
 
-    // Signed in, email verified, and the email belongs to ac.bd
-    // (ac.bd itself or any subdomain such as iiuc.ac.bd).
+    // Signed in, email verified, and the email belongs to an allowed domain:
+    // ac.bd (or any subdomain such as iiuc.ac.bd) or gmail.com.
     function isVerifiedInstitutionalUser() {
       return request.auth != null
         && request.auth.token.email_verified == true
-        && request.auth.token.email.lower().matches('.*@([a-z0-9-]+[.])*ac[.]bd');
+        && request.auth.token.email.lower().matches('.*@(([a-z0-9-]+[.])*ac[.]bd|gmail[.]com)');
     }
 
     function isOwner() {
@@ -143,7 +145,7 @@ How they map to the requirements:
 
 - **Authentication:** `request.auth != null`
 - **Verified email:** `request.auth.token.email_verified == true`
-- **Domain:** the token email must match `@ac.bd` or a subdomain of it
+- **Domain:** the token email must end in `@ac.bd` (or a subdomain of it) or `@gmail.com`
 - **Ownership:** read, update and delete need `resource.data.userId == request.auth.uid`; create needs `userId == request.auth.uid`
 - **Shape:** notes may contain only `title`, `content`, `userId`, `createdAt`, and `userId` and `createdAt` cannot be changed on update
 - All other paths are denied
@@ -182,5 +184,5 @@ firebase.json      Hosting rewrite + rules path
 
 - Every bug belongs to one account and is private to it; the app has no shared team workspace (the rules allow owner-only access).
 - Passwords and tokens are never written to Firestore or `localStorage`; Firebase Authentication manages the session.
-- The `@ac.bd` check runs in the interface and again in the Firestore rules.
+- The email-domain check runs in the interface and again in the Firestore rules.
 - No Firebase secrets or real `.env` file are committed.
