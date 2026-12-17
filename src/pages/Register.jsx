@@ -44,7 +44,7 @@ export default function Register() {
 
   return (
     <div className="mx-auto max-w-md">
-      <PageHeading title="Create your account" description="Registration is open to @ac.bd email addresses." />
+      <PageHeading title="Create your account" description="Registration is open to @gmail.com & @yahoo.com email addresses." />
       <Card>
         <CardHeader>
           <CardTitle>Register</CardTitle>
@@ -83,7 +83,7 @@ export default function Register() {
                   id="register-email"
                   type="email"
                   autoComplete="email"
-                  placeholder="name@iiuc.ac.bd"
+                  placeholder="name@gmail.com"
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
                 />
