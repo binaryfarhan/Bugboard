@@ -169,7 +169,7 @@ export default function Login() {
 
   return (
     <div className="mx-auto max-w-md">
-      <PageHeading title="Sign in" description="Use the @ac.bd email you registered with." />
+      <PageHeading title="Sign in" description="Use the @ac.bd or @gmail.com email you registered with." />
       <Card>
         <CardHeader>
           <CardTitle>Welcome back</CardTitle>
