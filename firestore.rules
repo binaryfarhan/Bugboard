@@ -8,7 +8,7 @@ service cloud.firestore {
     function isVerifiedInstitutionalUser() {
       return request.auth != null
         && request.auth.token.email_verified == true
-        && request.auth.token.email.lower().matches('.*@(([a-z0-9-]+[.])*ac[.]bd|gmail[.]com|yahoo[.]com)');
+        && request.auth.token.email.lower().matches('.*@(([a-z0-9-]+[.])*ac[.]bd|gmail[.]com)');
     }
 
     function isOwner() {
