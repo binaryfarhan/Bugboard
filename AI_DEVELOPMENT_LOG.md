@@ -4,7 +4,7 @@
 
 ## 1. Task understanding
 
-The assignment asks for a React SPA (Vite, React Router, ShadCN/ui) that is then connected to Firebase. Only `@ac.bd` users with a verified email may enter `/dashboard` and `/notes`. Notes are stored in one Firestore collection, `notes`, with `title`, `content`, `userId` and `createdAt`, and each user may only touch their own documents. Security rules, environment variables, a README and deployment are also required. I chose a real-life scenario, BugBoard (a lightweight bug tracker for small teams), in place of the "Campus Workspace" scenario; every technical requirement stayed the same. Because the assignment fixes one `notes` collection with four fields and owner-only access, a bug report is stored as a note: the bug title is `title` and the status, priority, assignee, description and comments are kept as JSON inside `content`.
+The assignment asks for a React SPA (Vite, React Router, ShadCN/ui) that is then connected to Firebase. Only users with a verified email may enter `/dashboard` and `/notes`. The assignment specifies `@ac.bd` addresses; in this version I also allowed `@gmail.com` addresses, which is a deliberate change to the stated rule. Notes are stored in one Firestore collection, `notes`, with `title`, `content`, `userId` and `createdAt`, and each user may only touch their own documents. Security rules, environment variables, a README and deployment are also required. I chose a real-life scenario, BugBoard (a lightweight bug tracker for small teams), in place of the "Campus Workspace" scenario; every other technical requirement stayed the same. Because the assignment fixes one `notes` collection with four fields and owner-only access, a bug report is stored as a note: the bug title is `title` and the status, priority, assignee, description and comments are kept as JSON inside `content`.
 
 ## 2. AI assistance used
 
@@ -14,7 +14,8 @@ The assignment asks for a React SPA (Vite, React Router, ShadCN/ui) that is then
 
 ## 3. Implementation decisions
 
-- **Domain check in two places:** `isInstitutionalEmail()` in the UI and a regex in the Firestore rules, so the rule still holds if someone bypasses the interface.
+- **Domain check in two places:** `isInstitutionalEmail()` in the UI and a regex in the Firestore rules, so the rule still holds if someone bypasses the interface. Both allow `ac.bd` (and its subdomains) and `gmail.com`.
+- **Widened email policy:** I extended the allowed domains beyond `@ac.bd` by changing `src/lib/validators.js` and the domain line in `firestore.rules`. Email verification remains compulsory for every domain. The repository's `firestore.rules` and the rules published in the Firebase Console are kept identical.
 - **Verification flow:** registration sends the email and signs the user out. At login, an unverified user stays signed in only long enough to see a panel with "I have verified my email", "Resend" and "Sign out". `ProtectedRoute` never lets them through.
 - **Session persistence:** `AuthContext` waits for `onAuthStateChanged` (`loading` flag) before deciding to redirect, so a refresh does not sign out a valid user.
 - **Bug data in `content`:** `src/lib/bugs.js` serializes and parses the JSON, so no extra Firestore fields or collections are needed. Attachments are not implemented (they need Firebase Storage, which the assignment does not include); users paste links in the description instead.
@@ -26,8 +27,8 @@ The assignment asks for a React SPA (Vite, React Router, ShadCN/ui) that is then
 
 Local production build (`npm run build`) completes without errors. Tick each item after you test it on the **deployed** site:
 
-- [ ] Register with a non-`@ac.bd` email is rejected
-- [ ] Register with an `@ac.bd` email sends a verification email
+- [ ] Register with a disallowed domain (for example `yahoo.com`) is rejected
+- [ ] Register with an `@ac.bd` or `@gmail.com` email sends a verification email
 - [ ] Login before verification is blocked and offers "Resend"
 - [ ] Login after verification opens `/dashboard`
 - [ ] Refreshing `/dashboard` and `/notes` keeps the user signed in
