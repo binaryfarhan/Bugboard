@@ -44,7 +44,7 @@ export default function Register() {
 
   return (
     <div className="mx-auto max-w-md">
-      <PageHeading title="Create your account" description="Registration is open to @gmail.com & @yahoo.com email addresses." />
+      <PageHeading title="Create your account" description="Registration is open to @gmail.com & @ac.bd email addresses." />
       <Card>
         <CardHeader>
           <CardTitle>Register</CardTitle>
