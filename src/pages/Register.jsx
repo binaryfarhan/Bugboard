@@ -83,7 +83,7 @@ export default function Register() {
                   id="register-email"
                   type="email"
                   autoComplete="email"
-                  placeholder="name@gmail.com"
+                  placeholder="name@gmail.com or name@iiuc.ac.bd"
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
                 />
